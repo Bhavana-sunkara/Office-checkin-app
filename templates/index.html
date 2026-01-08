@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Office Check-in</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+    <h2>Office Check-in</h2>
+
+    <input type="text" id="name" placeholder="Employee Name" required>
+    <br><br>
+    <button onclick="checkIn()">Check In</button>
+
+    <p id="status"></p>
+
+    <script>
+        function checkIn() {
+            const name = document.getElementById("name").value;
+            const status = document.getElementById("status");
+
+            if (!name) {
+                status.innerText = "Please enter your name.";
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                position => {
+                    fetch("/checkin", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            name: name,
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude
+                        })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        status.innerText = data.message;
+                    });
+                },
+                () => {
+                    status.innerText = "Location permission denied.";
+                }
+            );
+        }
+    </script>
+</body>
+</html>
